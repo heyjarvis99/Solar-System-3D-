@@ -3,7 +3,9 @@
 An interactive, browser-based 3D Solar System built with Three.js and procedural HTML5 Canvas textures.
 
 ## Live Demo
-[Open 3D Solar System Explorer](https://heyjarvis99.github.io/Solar-System-3D-/)
+[Open 3D Solar System Explorer]
+
+(https://heyjarvis99.github.io/Solar-System-3D-/)
 
 ## Features
 - Sun, 8 planets (Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune), moons, asteroid belt, starfield, and a distant black hole.
