@@ -3,63 +3,207 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3D Solar System Explorer</title>
+  <title>3D Solar System Explorer — Live Space Edition</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      overflow: hidden; background: #02040a;
+      overflow: hidden;
+      background: #02050d;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       color: #e2e8f0;
     }
+
     .panel {
-      position: fixed; z-index: 10;
-      background: rgba(6, 11, 24, 0.82);
+      position: fixed;
+      z-index: 10;
+      background: rgba(5, 10, 24, 0.84);
       border: 1px solid rgba(56, 189, 248, 0.28);
-      backdrop-filter: blur(10px);
+      backdrop-filter: blur(12px);
       border-radius: 12px;
       padding: 12px 14px;
-      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 10px 34px rgba(0, 0, 0, 0.65);
     }
-    #hud { top: 16px; left: 16px; width: 270px; font-size: 12px; line-height: 1.4; }
-    #hud h1 { font-size: 15px; color: #38bdf8; margin-bottom: 3px; }
+
+    /* Left HUD */
+    #hud {
+      top: 14px;
+      left: 14px;
+      width: 280px;
+      max-height: calc(100vh - 28px);
+      overflow-y: auto;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+    #hud::-webkit-scrollbar { width: 4px; }
+    #hud::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.35); border-radius: 4px; }
+    #hud h1 { font-size: 15px; color: #38bdf8; letter-spacing: 0.02em; margin-bottom: 2px; }
     .hint { color: #94a3b8; font-size: 11px; margin-bottom: 10px; }
+
     .section-title {
-      font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em;
-      color: #7dd3fc; margin: 10px 0 6px; font-weight: 600;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #7dd3fc;
+      margin: 11px 0 6px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
     .row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+
     button {
-      padding: 5px 8px; border-radius: 6px;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      background: rgba(56, 189, 248, 0.14);
-      color: #e0f2fe; cursor: pointer; font-size: 11px; transition: 0.15s;
+      padding: 5px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      background: rgba(56, 189, 248, 0.12);
+      color: #e0f2fe;
+      cursor: pointer;
+      font-size: 11px;
+      transition: 0.15s ease;
     }
-    button:hover { background: rgba(56, 189, 248, 0.3); }
-    button.active { background: #0284c7; border-color: #7dd3fc; color: #fff; font-weight: 600; }
+    button:hover { background: rgba(56, 189, 248, 0.28); }
+    button.active {
+      background: #0284c7;
+      border-color: #7dd3fc;
+      color: #ffffff;
+      font-weight: 600;
+    }
+    button.craft-btn {
+      border-color: rgba(167, 139, 250, 0.4);
+      background: rgba(139, 92, 246, 0.14);
+      color: #ede9fe;
+    }
+    button.craft-btn:hover { background: rgba(139, 92, 246, 0.3); }
+    button.craft-btn.active {
+      background: #6d28d9;
+      border-color: #c4b5fd;
+      color: #fff;
+    }
+    button.launch-btn {
+      border-color: rgba(251, 146, 60, 0.5);
+      background: rgba(234, 88, 12, 0.2);
+      color: #ffedd5;
+      font-weight: 600;
+    }
+    button.launch-btn:hover { background: rgba(234, 88, 12, 0.36); }
+    button.audio-btn.active {
+      background: #059669;
+      border-color: #6ee7b7;
+      color: #ffffff;
+    }
+
     input[type="range"] { flex: 1; accent-color: #38bdf8; min-width: 90px; }
     #speed-label { min-width: 34px; text-align: right; color: #38bdf8; font-weight: 600; }
 
-    #info-panel { top: 16px; right: 16px; width: 292px; display: none; font-size: 12px; }
-    #info-panel h2 { font-size: 17px; color: #f8fafc; margin-bottom: 2px; }
-    #info-type { font-size: 11px; color: #38bdf8; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.06em; }
-    .stat { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid rgba(148, 163, 184, 0.14); gap: 8px; }
-    .stat-label { color: #94a3b8; }
-    .stat-val { color: #f1f5f9; font-weight: 500; text-align: right; }
-    #info-desc { margin-top: 10px; color: #cbd5e1; font-size: 11.5px; line-height: 1.5; }
-    #surface-btn { width: 100%; margin-top: 10px; padding: 7px; font-weight: 600; }
+    /* Right Inspector Panel */
+    #info-panel {
+      top: 14px;
+      right: 14px;
+      width: 318px;
+      max-height: calc(100vh - 28px);
+      overflow-y: auto;
+      display: none;
+      font-size: 12px;
+    }
+    #info-panel::-webkit-scrollbar { width: 4px; }
+    #info-panel::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.35); border-radius: 4px; }
+    #info-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    #info-panel h2 { font-size: 17px; color: #f8fafc; line-height: 1.2; }
+    #info-type {
+      font-size: 10.5px;
+      color: #38bdf8;
+      margin: 2px 0 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      font-weight: 600;
+    }
+    #close-info {
+      padding: 2px 7px;
+      font-size: 12px;
+      line-height: 1.2;
+      background: rgba(148, 163, 184, 0.14);
+      border-color: rgba(148, 163, 184, 0.3);
+    }
 
+    .stat-box {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(56, 189, 248, 0.14);
+      border-radius: 8px;
+      padding: 7px 10px;
+      margin-bottom: 8px;
+    }
+    .stat {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      gap: 8px;
+    }
+    .stat:last-child { border-bottom: none; }
+    .stat-label { color: #94a3b8; font-size: 11px; }
+    .stat-val { color: #f1f5f9; font-weight: 500; text-align: right; font-size: 11px; }
+    .stat-val.live { color: #34d399; font-variant-numeric: tabular-nums; }
+    .stat-val.warn { color: #fbbf24; }
+
+    #info-desc {
+      margin: 6px 0 10px;
+      color: #cbd5e1;
+      font-size: 11.5px;
+      line-height: 1.48;
+    }
+
+    /* Layers breakdown */
+    .layer-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 7px;
+      border-radius: 6px;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      background: rgba(15, 23, 42, 0.45);
+      margin-bottom: 4px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .layer-item:hover { border-color: rgba(56, 189, 248, 0.45); background: rgba(56, 189, 248, 0.1); }
+    .layer-item.selected { border-color: #38bdf8; background: rgba(56, 189, 248, 0.22); }
+    .layer-swatch { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.4); }
+    .layer-text { flex: 1; }
+    .layer-name { font-size: 11px; font-weight: 600; color: #f1f5f9; }
+    .layer-detail { font-size: 10px; color: #94a3b8; }
+
+    .action-row { display: flex; gap: 6px; margin-top: 10px; }
+    .action-row button { flex: 1; padding: 7px; font-weight: 600; }
+
+    /* Labels */
     #labels-layer { position: fixed; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
     .body-label {
-      position: absolute; transform: translate(-50%, -135%);
-      font-size: 10px; font-weight: 600; color: rgba(226, 232, 240, 0.88);
-      text-shadow: 0 1px 5px rgba(0, 0, 0, 0.95); white-space: nowrap;
+      position: absolute;
+      transform: translate(-50%, -135%);
+      font-size: 10px;
+      font-weight: 600;
+      color: rgba(226, 232, 240, 0.9);
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95);
+      white-space: nowrap;
     }
     .body-label span { color: #7dd3fc; font-weight: 400; margin-left: 3px; }
+    .body-label.craft-label { color: #ddd6fe; font-size: 9.5px; }
+    .body-label.craft-label span { color: #c084fc; }
+
     #status-banner {
-      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
-      z-index: 20; font-size: 11px; color: #cbd5e1;
-      background: rgba(6, 11, 24, 0.82); border: 1px solid rgba(148, 163, 184, 0.25);
-      padding: 6px 12px; border-radius: 999px;
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      font-size: 11px;
+      color: #cbd5e1;
+      background: rgba(5, 10, 24, 0.86);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      padding: 6px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
     }
   </style>
   <script type="importmap">
@@ -76,15 +220,19 @@
 
   <div id="hud" class="panel">
     <h1>Solar System Explorer</h1>
-    <div class="hint">Click any planet, Sun, or Black Hole to zoom to its surface.</div>
+    <div class="hint">Click any planet, star, spacecraft, or satellite to inspect &amp; track.</div>
 
     <div class="row">
-      <button id="toggle-pause">Pause Orbits</button>
+      <button id="toggle-pause">Pause</button>
       <button id="toggle-labels" class="active">Labels</button>
+      <button id="toggle-paths" class="active">Orbits/Paths</button>
+      <button id="toggle-cutaway">Layer Cutaway</button>
+      <button id="toggle-sound" class="audio-btn">Sound: Off</button>
+      <button id="launch-btn" class="launch-btn">Launch Rocket</button>
       <button id="reset-view">Overview</button>
     </div>
 
-    <div class="section-title">Orbit Speed</div>
+    <div class="section-title">Simulation Speed</div>
     <div class="row">
       <button id="speed-down">-</button>
       <input id="speed-slider" type="range" min="0.1" max="5" step="0.1" value="1" />
@@ -92,31 +240,143 @@
       <span id="speed-label">1.0x</span>
     </div>
 
-    <div class="section-title">Focus Target</div>
+    <div class="section-title">Celestial Bodies</div>
     <div id="focus-buttons" class="row"></div>
+
+    <div class="section-title">Active Spacecraft &amp; Satellites</div>
+    <div id="craft-buttons" class="row"></div>
   </div>
 
   <div id="info-panel" class="panel">
-    <h2 id="info-name">Earth</h2>
-    <div id="info-type">Terrestrial Planet</div>
-    <div id="info-stats"></div>
-    <div id="info-desc"></div>
-    <button id="surface-btn">Surface Close-Up</button>
+    <div id="info-header">
+      <div>
+        <h2 id="info-name">Earth</h2>
+        <div id="info-type">Terrestrial Planet</div>
+      </div>
+      <button id="close-info" title="Close">✕</button>
+    </div>
+    <div id="info-content"></div>
+    <div class="action-row" id="info-actions">
+      <button id="surface-btn">Surface Close-Up</button>
+      <button id="panel-cutaway-btn">3D Cutaway</button>
+    </div>
   </div>
 
-  <div id="status-banner">3D Scene Active — Click any celestial body to inspect</div>
+  <div id="status-banner">3D Scene Active — Click any planet, star, or spacecraft to inspect</div>
 
   <script type="module">
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
+    // --- Web Audio API Synthesizer (Ambient Space Hum + Subtle Rocket Thrust) ---
+    const spaceAudio = (() => {
+      let ctx = null;
+      let masterGain = null;
+      let humGain = null;
+      let thrustGain = null;
+      let thrustFilter = null;
+      let enabled = false;
+
+      function init() {
+        if (ctx) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        ctx = new AudioCtx();
+
+        masterGain = ctx.createGain();
+        masterGain.gain.value = 0.0001;
+        masterGain.connect(ctx.destination);
+
+        const humFilter = ctx.createBiquadFilter();
+        humFilter.type = 'lowpass';
+        humFilter.frequency.value = 150;
+
+        humGain = ctx.createGain();
+        humGain.gain.value = 0.08;
+        humGain.connect(humFilter);
+        humFilter.connect(masterGain);
+
+        const osc1 = ctx.createOscillator();
+        osc1.type = 'sine';
+        osc1.frequency.value = 55;
+
+        const osc2 = ctx.createOscillator();
+        osc2.type = 'triangle';
+        osc2.frequency.value = 82.41;
+
+        const osc2Gain = ctx.createGain();
+        osc2Gain.gain.value = 0.35;
+
+        osc1.connect(humGain);
+        osc2.connect(osc2Gain);
+        osc2Gain.connect(humGain);
+        osc1.start();
+        osc2.start();
+
+        const bufferSize = ctx.sampleRate * 2;
+        const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        let lastOut = 0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          data[i] = (lastOut + 0.08 * white) / 1.08;
+          lastOut = data[i];
+          data[i] *= 2.4;
+        }
+
+        const noiseSource = ctx.createBufferSource();
+        noiseSource.buffer = noiseBuffer;
+        noiseSource.loop = true;
+
+        thrustFilter = ctx.createBiquadFilter();
+        thrustFilter.type = 'lowpass';
+        thrustFilter.frequency.value = 180;
+        thrustFilter.Q.value = 0.7;
+
+        thrustGain = ctx.createGain();
+        thrustGain.gain.value = 0.0001;
+
+        noiseSource.connect(thrustFilter);
+        thrustFilter.connect(thrustGain);
+        thrustGain.connect(masterGain);
+        noiseSource.start();
+      }
+
+      function setEnabled(on) {
+        enabled = on;
+        if (on) {
+          init();
+          if (ctx.state === 'suspended') ctx.resume();
+          const now = ctx.currentTime;
+          masterGain.gain.cancelScheduledValues(now);
+          masterGain.gain.setTargetAtTime(0.65, now, 0.12);
+        } else if (ctx && masterGain) {
+          const now = ctx.currentTime;
+          masterGain.gain.cancelScheduledValues(now);
+          masterGain.gain.setTargetAtTime(0.0001, now, 0.08);
+        }
+      }
+
+      function updateDynamics(thrustIntensity, isPaused) {
+        if (!enabled || !ctx || !thrustGain || !thrustFilter) return;
+        const now = ctx.currentTime;
+        const activeThrust = isPaused ? 0 : Math.max(0, Math.min(1, thrustIntensity));
+        const targetGain = 0.004 + activeThrust * 0.11;
+        const targetFreq = 150 + activeThrust * 380;
+        thrustGain.gain.setTargetAtTime(targetGain, now, 0.08);
+        thrustFilter.frequency.setTargetAtTime(targetFreq, now, 0.1);
+      }
+
+      return { setEnabled, updateDynamics, isEnabled: () => enabled };
+    })();
+
     const statusEl = document.getElementById('status-banner');
     const scene = new THREE.Scene();
-    const defaultCamPos = new THREE.Vector3(0, 40, 88);
+    const defaultCamPos = new THREE.Vector3(0, 44, 96);
+
     const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.05, 2500);
     camera.position.copy(defaultCamPos);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     document.body.appendChild(renderer.domElement);
@@ -124,13 +384,18 @@
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
-    controls.minDistance = 0.3;
-    controls.maxDistance = 600;
+    controls.minDistance = 0.25;
+    controls.maxDistance = 650;
 
     // --- Lights ---
-    scene.add(new THREE.AmbientLight(0x27364f, 1.15));
-    const sunLight = new THREE.PointLight(0xfff4d6, 5.5, 700, 0.3);
+    scene.add(new THREE.AmbientLight(0x334766, 1.25));
+    const sunLight = new THREE.PointLight(0xfff4d6, 5.8, 760, 0.28);
     scene.add(sunLight);
+
+    // --- Toggleable Groups ---
+    const orbitLinesGroup = new THREE.Group();
+    const trajectoryLinesGroup = new THREE.Group();
+    scene.add(orbitLinesGroup, trajectoryLinesGroup);
 
     // --- Fast Procedural Canvas Textures ---
     function makeSurfaceTexture(type) {
@@ -142,7 +407,7 @@
         const g = ctx.createLinearGradient(0, 0, 0, 128);
         g.addColorStop(0, '#ff7b00'); g.addColorStop(0.5, '#ffe169'); g.addColorStop(1, '#ff6a00');
         ctx.fillStyle = g; ctx.fillRect(0, 0, 256, 128);
-        for (let i = 0; i < 240; i++) {
+        for (let i = 0; i < 200; i++) {
           ctx.fillStyle = i % 2 === 0 ? 'rgba(255,250,205,0.28)' : 'rgba(217,72,15,0.22)';
           ctx.beginPath();
           ctx.arc(Math.random() * 256, Math.random() * 128, 2 + Math.random() * 7, 0, Math.PI * 2);
@@ -150,7 +415,7 @@
         }
       } else if (type === 'mercury') {
         ctx.fillStyle = '#8a8d93'; ctx.fillRect(0, 0, 256, 128);
-        for (let i = 0; i < 180; i++) {
+        for (let i = 0; i < 140; i++) {
           ctx.fillStyle = i % 2 === 0 ? 'rgba(65,68,74,0.38)' : 'rgba(200,204,212,0.22)';
           ctx.beginPath();
           ctx.arc(Math.random() * 256, Math.random() * 128, 1.5 + Math.random() * 5, 0, Math.PI * 2);
@@ -167,13 +432,13 @@
       } else if (type === 'earth') {
         ctx.fillStyle = '#0e448a'; ctx.fillRect(0, 0, 256, 128);
         ctx.fillStyle = '#2f7a4f';
-        for (let i = 0; i < 26; i++) {
+        for (let i = 0; i < 24; i++) {
           ctx.beginPath();
           ctx.ellipse(Math.random() * 256, 20 + Math.random() * 88, 7 + Math.random() * 16, 4 + Math.random() * 11, Math.random() * Math.PI, 0, Math.PI * 2);
           ctx.fill();
         }
         ctx.fillStyle = 'rgba(194,167,118,0.45)';
-        for (let i = 0; i < 35; i++) {
+        for (let i = 0; i < 30; i++) {
           ctx.beginPath();
           ctx.arc(Math.random() * 256, 25 + Math.random() * 78, 3 + Math.random() * 7, 0, Math.PI * 2);
           ctx.fill();
@@ -182,7 +447,7 @@
         ctx.fillRect(0, 0, 256, 9); ctx.fillRect(0, 119, 256, 9);
       } else if (type === 'mars') {
         ctx.fillStyle = '#b8532a'; ctx.fillRect(0, 0, 256, 128);
-        for (let i = 0; i < 160; i++) {
+        for (let i = 0; i < 140; i++) {
           ctx.fillStyle = i % 2 === 0 ? 'rgba(115,40,16,0.35)' : 'rgba(235,140,86,0.25)';
           ctx.beginPath();
           ctx.arc(Math.random() * 256, Math.random() * 128, 2 + Math.random() * 7, 0, Math.PI * 2);
@@ -193,7 +458,7 @@
       } else if (type === 'jupiter') {
         const bands = ['#c9a076','#e8d3b5','#a86b42','#d8b590','#8c512c','#e2c8a7','#b57b50','#dac0a1'];
         bands.forEach((col, i) => { ctx.fillStyle = col; ctx.fillRect(0, i * 16, 256, 17); });
-        for (let i = 0; i < 110; i++) {
+        for (let i = 0; i < 90; i++) {
           ctx.fillStyle = 'rgba(255,250,240,0.14)';
           ctx.beginPath(); ctx.ellipse(Math.random() * 256, Math.random() * 128, 4 + Math.random() * 9, 1.5 + Math.random() * 3, 0, 0, Math.PI * 2); ctx.fill();
         }
@@ -216,7 +481,7 @@
         }
       } else {
         ctx.fillStyle = '#94a3b8'; ctx.fillRect(0, 0, 256, 128);
-        for (let i = 0; i < 90; i++) {
+        for (let i = 0; i < 70; i++) {
           ctx.fillStyle = 'rgba(51,65,85,0.35)';
           ctx.beginPath(); ctx.arc(Math.random() * 256, Math.random() * 128, 1.5 + Math.random() * 4, 0, Math.PI * 2); ctx.fill();
         }
@@ -231,7 +496,7 @@
       const c = document.createElement('canvas');
       c.width = 256; c.height = 128;
       const ctx = c.getContext('2d');
-      for (let i = 0; i < 120; i++) {
+      for (let i = 0; i < 100; i++) {
         ctx.fillStyle = 'rgba(255,255,255,0.28)';
         ctx.beginPath();
         ctx.ellipse(Math.random() * 256, 12 + Math.random() * 104, 8 + Math.random() * 14, 2.5 + Math.random() * 5, 0, 0, Math.PI * 2);
@@ -244,7 +509,7 @@
 
     function makeAtmosphereHalo(radius, colorHex, opacity = 0.22) {
       return new THREE.Mesh(
-        new THREE.SphereGeometry(radius * 1.09, 28, 28),
+        new THREE.SphereGeometry(radius * 1.1, 24, 24),
         new THREE.MeshBasicMaterial({
           color: colorHex,
           transparent: true,
@@ -255,9 +520,89 @@
       );
     }
 
+    // --- 3D Cutaway / Layer X-Ray Builder ---
+    const cutawayRegistry = new Map();
+    let globalCutaway = false;
+    let selectedLayerIndex = null;
+
+    function buildCutawayForBody(mesh) {
+      if (cutawayRegistry.has(mesh)) return cutawayRegistry.get(mesh);
+      const data = mesh.userData;
+      if (!data.layers || !data.layers.length) return null;
+
+      const r = data.radius;
+      const group = new THREE.Group();
+      group.visible = false;
+      const layerMeshes = [];
+
+      data.layers.forEach((layer) => {
+        const lr = r * layer.rFactor;
+        const isCore = layer.rFactor <= 0.36;
+        const geo = isCore
+          ? new THREE.SphereGeometry(lr, 24, 24)
+          : new THREE.SphereGeometry(lr, 24, 24, Math.PI * 0.5, Math.PI * 1.5);
+        const mat = new THREE.MeshStandardMaterial({
+          color: new THREE.Color(layer.color),
+          emissive: new THREE.Color(layer.color),
+          emissiveIntensity: layer.emissive ?? 0.28,
+          roughness: 0.55,
+          metalness: 0.1,
+          side: THREE.DoubleSide,
+          transparent: true,
+          opacity: layer.opacity ?? 0.94
+        });
+        const lMesh = new THREE.Mesh(geo, mat);
+        group.add(lMesh);
+        layerMeshes.push({ mesh: lMesh, baseOpacity: layer.opacity ?? 0.94, baseEmissive: layer.emissive ?? 0.28 });
+      });
+
+      mesh.add(group);
+      const entry = { group, layerMeshes, active: false };
+      cutawayRegistry.set(mesh, entry);
+      return entry;
+    }
+
+    function applyCutawayState(mesh, enabled) {
+      const entry = buildCutawayForBody(mesh);
+      if (!entry) return;
+      entry.active = enabled;
+      entry.group.visible = enabled;
+
+      if (mesh.material) {
+        if (enabled) {
+          if (mesh.userData._origOpacity === undefined) {
+            mesh.userData._origTransparent = mesh.material.transparent;
+            mesh.userData._origOpacity = mesh.material.opacity;
+          }
+          mesh.material.transparent = true;
+          mesh.material.opacity = 0.18;
+        } else {
+          mesh.material.transparent = Boolean(mesh.userData._origTransparent);
+          mesh.material.opacity = mesh.userData._origOpacity ?? 1;
+        }
+        mesh.material.needsUpdate = true;
+      }
+      if (mesh.userData.clouds) mesh.userData.clouds.visible = !enabled;
+    }
+
+    function highlightLayer(mesh, idx) {
+      selectedLayerIndex = idx;
+      const entry = cutawayRegistry.get(mesh);
+      if (!entry || !entry.active) return;
+      entry.layerMeshes.forEach((lm, i) => {
+        if (idx === null || i === idx) {
+          lm.mesh.material.opacity = idx === i ? 1.0 : lm.baseOpacity;
+          lm.mesh.material.emissiveIntensity = idx === i ? 0.72 : lm.baseEmissive;
+        } else {
+          lm.mesh.material.opacity = 0.2;
+          lm.mesh.material.emissiveIntensity = 0.08;
+        }
+      });
+    }
+
     // --- Stars ---
-    const starPos = new Float32Array(3500 * 3);
-    for (let i = 0; i < 3500; i++) {
+    const starPos = new Float32Array(3200 * 3);
+    for (let i = 0; i < 3200; i++) {
       const r = 240 + Math.random() * 550;
       const theta = Math.random() * Math.PI * 2;
       const phi = Math.acos(2 * Math.random() - 1);
@@ -270,8 +615,8 @@
     scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xe2e8f0, size: 1.0 })));
 
     // --- Asteroid Belt ---
-    const astPos = new Float32Array(1100 * 3);
-    for (let i = 0; i < 1100; i++) {
+    const astPos = new Float32Array(1000 * 3);
+    for (let i = 0; i < 1000; i++) {
       const a = Math.random() * Math.PI * 2;
       const d = 36.5 + Math.random() * 6.5;
       astPos[i * 3]     = Math.cos(a) * d;
@@ -283,27 +628,64 @@
     const asteroidBelt = new THREE.Points(astGeo, new THREE.PointsMaterial({ color: 0x94a3b8, size: 0.22 }));
     scene.add(asteroidBelt);
 
-    // --- Sun ---
+    // --- Sun + Subtle Solar Flare Particles ---
     const sun = new THREE.Mesh(
-      new THREE.SphereGeometry(7.0, 40, 40),
+      new THREE.SphereGeometry(7.0, 36, 36),
       new THREE.MeshBasicMaterial({ map: makeSurfaceTexture('sun') })
     );
-    sun.add(makeAtmosphereHalo(7.2, 0xff9e00, 0.24));
+    sun.add(makeAtmosphereHalo(7.25, 0xff9e00, 0.24));
     sun.userData = {
-      name: 'Sun', type: 'G-Type Star',
+      name: 'Sun', type: 'G-Type Main-Sequence Star',
       distance: '0 km (Center)', diameter: '1,392,700 km',
-      atmosphere: '73% H, 25% He, 2% heavier', temp: '5,500 °C',
+      tempSurface: '5,500 °C (5,778 K)', tempCore: '15,000,000 °C',
+      atmosphere: '73% H, 25% He, 2% heavier', pressure: 'Photosphere ~0.01 bar',
       moons: '8 planets', period: '230M yrs (galactic)',
-      desc: 'Main-sequence star holding 99.86% of the Solar System mass.',
-      radius: 7.0
+      desc: 'Main-sequence star holding 99.86% of the Solar System mass with active solar flare loops.',
+      radius: 7.0,
+      layers: [
+        { name: 'Core', detail: 'Fusion zone · ~15M °C', color: '#fef08a', rFactor: 0.25, emissive: 0.85 },
+        { name: 'Radiative Zone', detail: 'Photon diffusion · ~2M–7M °C', color: '#fbbf24', rFactor: 0.62, emissive: 0.45 },
+        { name: 'Convective Zone', detail: 'Plasma cells · ~5,500–2M °C', color: '#f97316', rFactor: 0.90, emissive: 0.35 },
+        { name: 'Photosphere', detail: 'Visible surface · 5,500 °C', color: '#ea580c', rFactor: 0.98, opacity: 0.88 },
+        { name: 'Chromosphere / Corona', detail: 'Outer plasma · up to 1M+ °C', color: '#fb923c', rFactor: 1.07, opacity: 0.28 }
+      ]
     };
     scene.add(sun);
+
+    const flareCount = 220;
+    const flarePos = new Float32Array(flareCount * 3);
+    const flareMeta = [];
+    for (let i = 0; i < flareCount; i++) {
+      const baseTheta = Math.random() * Math.PI * 2;
+      const basePhi = (Math.random() - 0.5) * Math.PI * 0.85;
+      const phase = Math.random() * Math.PI * 2;
+      const speed = 0.015 + Math.random() * 0.025;
+      const arcSpan = 0.14 + Math.random() * 0.22;
+      flareMeta.push({ baseTheta, basePhi, phase, speed, arcSpan });
+      flarePos[i * 3] = 7.2 * Math.cos(basePhi) * Math.cos(baseTheta);
+      flarePos[i * 3 + 1] = 7.2 * Math.sin(basePhi);
+      flarePos[i * 3 + 2] = 7.2 * Math.cos(basePhi) * Math.sin(baseTheta);
+    }
+    const flareGeo = new THREE.BufferGeometry();
+    flareGeo.setAttribute('position', new THREE.BufferAttribute(flarePos, 3));
+    const flarePoints = new THREE.Points(
+      flareGeo,
+      new THREE.PointsMaterial({
+        color: 0xffb703,
+        size: 0.34,
+        transparent: true,
+        opacity: 0.72,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      })
+    );
+    sun.add(flarePoints);
 
     // --- Black Hole ---
     const bhGroup = new THREE.Group();
     bhGroup.position.set(-145, 34, -135);
     const eventHorizon = new THREE.Mesh(
-      new THREE.SphereGeometry(7.5, 40, 40),
+      new THREE.SphereGeometry(7.5, 36, 36),
       new THREE.MeshBasicMaterial({ color: 0x000000 })
     );
     const accretionDisk = new THREE.Mesh(
@@ -320,43 +702,117 @@
     eventHorizon.userData = {
       name: 'Gargantua', type: 'Supermassive Black Hole',
       distance: '~26,000 ly', diameter: '~24M km (horizon)',
-      atmosphere: 'Accretion Disk Plasma', temp: 'Millions °C',
+      tempSurface: 'Accretion: Millions °C', tempCore: 'Singularity (Undefined)',
+      atmosphere: 'Superheated Accretion Plasma', pressure: 'Extreme tidal shear',
       moons: 'Relativistic lensing', period: 'N/A',
       desc: 'Extreme gravity well surrounded by a glowing accretion disk and event horizon.',
-      radius: 9.0
+      radius: 9.0,
+      layers: [
+        { name: 'Singularity', detail: 'Infinite density point', color: '#1e1b4b', rFactor: 0.2, emissive: 0.1 },
+        { name: 'Event Horizon', detail: 'Escape velocity = c', color: '#020617', rFactor: 0.82, opacity: 0.96 },
+        { name: 'Photon Sphere', detail: 'Unstable light orbits', color: '#f59e0b', rFactor: 1.02, opacity: 0.35 }
+      ]
     };
     scene.add(bhGroup);
 
     // --- Planets ---
     const planetsData = [
-      { name: 'Mercury', type: 'Terrestrial', radius: 0.9, distance: 14, speed: 0.018, atmo: 0x9ca3af, atmoOp: 0.06,
-        stats: { distance: '57.9M km (0.39 AU)', diameter: '4,879 km', atmosphere: 'Trace O2, Na, H2', temp: '-180 to 430 °C', moons: '0', period: '88 days' },
-        desc: 'Cratered inner world with extreme temperature swings.' },
-      { name: 'Venus', type: 'Terrestrial', radius: 1.35, distance: 19, speed: 0.013, atmo: 0xfbbf24, atmoOp: 0.22,
-        stats: { distance: '108.2M km (0.72 AU)', diameter: '12,104 km', atmosphere: '96.5% CO2, H2SO4 clouds', temp: '465 °C avg', moons: '0', period: '225 days' },
-        desc: 'Dense greenhouse atmosphere and sulfuric cloud layers.' },
-      { name: 'Earth', type: 'Terrestrial', radius: 1.45, distance: 25, speed: 0.010, atmo: 0x38bdf8, atmoOp: 0.24, clouds: true,
+      {
+        name: 'Mercury', type: 'Terrestrial Planet', radius: 0.9, distance: 14, speed: 0.018, atmo: 0x9ca3af, atmoOp: 0.06,
+        stats: { distance: '57.9M km (0.39 AU)', diameter: '4,879 km', tempSurface: '-180 to 430 °C (93–703 K)', tempCore: '~1,800 °C',
+          atmosphere: 'Trace O2, Na, H2 (Exosphere)', pressure: '< 10⁻¹⁴ bar', moons: '0', period: '88 days' },
+        desc: 'Cratered inner world with extreme day-night temperature swings.',
+        layers: [
+          { name: 'Iron Core', detail: 'Oversized metallic core (~85% radius)', color: '#d97706', rFactor: 0.72 },
+          { name: 'Silicate Mantle', detail: 'Thin rocky mantle', color: '#78716c', rFactor: 0.92 },
+          { name: 'Crust', detail: 'Heavily cratered basalt', color: '#a8a29e', rFactor: 0.99 }
+        ]
+      },
+      {
+        name: 'Venus', type: 'Terrestrial Planet', radius: 1.35, distance: 19, speed: 0.013, atmo: 0xfbbf24, atmoOp: 0.24,
+        stats: { distance: '108.2M km (0.72 AU)', diameter: '12,104 km', tempSurface: '465 °C avg (738 K)', tempCore: '~5,100 °C',
+          atmosphere: '96.5% CO2, 3.5% N2, H2SO4 clouds', pressure: '92 bar (crushing)', moons: '0', period: '225 days' },
+        desc: 'Runaway greenhouse world beneath thick sulfuric acid clouds.',
+        layers: [
+          { name: 'Iron-Nickel Core', detail: 'Molten/solid metallic core', color: '#f59e0b', rFactor: 0.50 },
+          { name: 'Rocky Mantle', detail: 'Hot convective silicate rock', color: '#b45309', rFactor: 0.92 },
+          { name: 'Crust & CO2 Cloud Deck', detail: 'Basalt crust + dense clouds', color: '#fde68a', rFactor: 1.0, opacity: 0.9 }
+        ]
+      },
+      {
+        name: 'Earth', type: 'Terrestrial Planet', radius: 1.45, distance: 25, speed: 0.010, atmo: 0x38bdf8, atmoOp: 0.26, clouds: true,
         moons: [{ name: 'Moon', r: 0.36, d: 2.9, s: 0.04 }],
-        stats: { distance: '149.6M km (1.00 AU)', diameter: '12,742 km', atmosphere: '78% N2, 21% O2', temp: '15 °C avg', moons: '1 (Moon)', period: '365.25 days' },
-        desc: 'Oceans, continents, cloud cover, and protective atmosphere.' },
-      { name: 'Mars', type: 'Terrestrial', radius: 1.15, distance: 31, speed: 0.0075, atmo: 0xf97316, atmoOp: 0.14,
+        stats: { distance: '149.6M km (1.00 AU)', diameter: '12,742 km', tempSurface: '15 °C avg (288 K)', tempCore: '~5,700 °C',
+          atmosphere: '78% N2, 21% O2, 1% Ar/CO2', pressure: '1.01 bar (sea level)', moons: '1 (Moon)', period: '365.25 days' },
+        desc: 'Liquid oceans, active plate tectonics, and life-sustaining atmosphere.',
+        layers: [
+          { name: 'Inner Core', detail: 'Solid Fe-Ni · ~5,700 °C', color: '#fef08a', rFactor: 0.20, emissive: 0.7 },
+          { name: 'Outer Core', detail: 'Liquid Fe-Ni · Magnetosphere', color: '#f97316', rFactor: 0.54, emissive: 0.45 },
+          { name: 'Mantle', detail: 'Silicate rock convection', color: '#dc2626', rFactor: 0.94, emissive: 0.2 },
+          { name: 'Crust & Oceans', detail: 'Thin rocky shell + water', color: '#2563eb', rFactor: 0.99 },
+          { name: 'Atmosphere', detail: 'Troposphere → Exosphere', color: '#7dd3fc', rFactor: 1.08, opacity: 0.25 }
+        ]
+      },
+      {
+        name: 'Mars', type: 'Terrestrial Planet', radius: 1.15, distance: 31, speed: 0.0075, atmo: 0xf97316, atmoOp: 0.14,
         moons: [{ name: 'Phobos', r: 0.15, d: 2.0, s: 0.06 }],
-        stats: { distance: '227.9M km (1.52 AU)', diameter: '6,779 km', atmosphere: '95% CO2, 2.7% N2', temp: '-65 °C avg', moons: '2 (Phobos, Deimos)', period: '687 days' },
-        desc: 'Iron-rich red desert surface with polar ice caps.' },
-      { name: 'Jupiter', type: 'Gas Giant', radius: 3.4, distance: 47, speed: 0.0042, atmo: 0xf59e0b, atmoOp: 0.14,
+        stats: { distance: '227.9M km (1.52 AU)', diameter: '6,779 km', tempSurface: '-65 °C avg (208 K)', tempCore: '~1,800 °C',
+          atmosphere: '95% CO2, 2.7% N2, 1.6% Ar', pressure: '0.006 bar (thin)', moons: '2 (Phobos, Deimos)', period: '687 days' },
+        desc: 'Iron-rich desert world with polar CO2/water ice caps and Olympus Mons.',
+        layers: [
+          { name: 'Core', detail: 'Liquid Fe-Ni-S core', color: '#fb923c', rFactor: 0.52 },
+          { name: 'Mantle', detail: 'Dormant silicate mantle', color: '#9a3412', rFactor: 0.92 },
+          { name: 'Crust', detail: 'Iron oxide basalt crust', color: '#ea580c', rFactor: 0.99 }
+        ]
+      },
+      {
+        name: 'Jupiter', type: 'Gas Giant', radius: 3.4, distance: 47, speed: 0.0042, atmo: 0xf59e0b, atmoOp: 0.15,
         moons: [{ name: 'Io', r: 0.28, d: 4.9, s: 0.032 }, { name: 'Europa', r: 0.24, d: 5.8, s: 0.025 }, { name: 'Ganymede', r: 0.38, d: 6.9, s: 0.018 }],
-        stats: { distance: '778.5M km (5.20 AU)', diameter: '139,820 km', atmosphere: '90% H2, 10% He', temp: '-110 °C', moons: '95 known', period: '11.9 years' },
-        desc: 'Largest planet with cloud bands, Great Red Spot, and Galilean moons.' },
-      { name: 'Saturn', type: 'Gas Giant', radius: 2.85, distance: 61, speed: 0.003, atmo: 0xfde68a, atmoOp: 0.13, ring: true,
+        stats: { distance: '778.5M km (5.20 AU)', diameter: '139,820 km', tempSurface: '-110 °C clouds (163 K)', tempCore: '~24,000 °C',
+          atmosphere: '90% H2, 10% He, trace NH3', pressure: 'No solid surface', moons: '95 known', period: '11.9 years' },
+        desc: 'Largest planet, featuring banded storms, Great Red Spot, and strong radiation belts.',
+        layers: [
+          { name: 'Dense Core', detail: 'Rock/metal & fuzzy ice mix', color: '#64748b', rFactor: 0.22 },
+          { name: 'Metallic Hydrogen', detail: 'High-pressure conducting H', color: '#60a5fa', rFactor: 0.72, emissive: 0.2 },
+          { name: 'Liquid Molecular H2', detail: 'Deep H2/He envelope', color: '#d97706', rFactor: 0.94 },
+          { name: 'Cloud Deck', detail: 'Ammonia & storm bands', color: '#fde68a', rFactor: 1.0, opacity: 0.85 }
+        ]
+      },
+      {
+        name: 'Saturn', type: 'Gas Giant', radius: 2.85, distance: 61, speed: 0.003, atmo: 0xfde68a, atmoOp: 0.14, ring: true,
         moons: [{ name: 'Titan', r: 0.34, d: 6.2, s: 0.022 }],
-        stats: { distance: '1.43B km (9.58 AU)', diameter: '116,460 km', atmosphere: '96% H2, 3% He', temp: '-140 °C', moons: '146 known', period: '29.5 years' },
-        desc: 'Famous for its bright icy ring system and moon Titan.' },
-      { name: 'Uranus', type: 'Ice Giant', radius: 2.0, distance: 74, speed: 0.0021, atmo: 0x67e8f9, atmoOp: 0.18, faintRing: true,
-        stats: { distance: '2.87B km (19.2 AU)', diameter: '50,724 km', atmosphere: '83% H2, 15% He, 2% CH4', temp: '-195 °C', moons: '28 known', period: '84 years' },
-        desc: 'Cyan methane haze with extreme axial tilt.' },
-      { name: 'Neptune', type: 'Ice Giant', radius: 1.95, distance: 86, speed: 0.0016, atmo: 0x3b82f6, atmoOp: 0.2,
-        stats: { distance: '4.50B km (30.1 AU)', diameter: '49,244 km', atmosphere: '80% H2, 19% He, 1% CH4', temp: '-200 °C', moons: '16 known', period: '165 years' },
-        desc: 'Deep blue ice giant with high-speed winds.' }
+        stats: { distance: '1.43B km (9.58 AU)', diameter: '116,460 km', tempSurface: '-140 °C clouds (133 K)', tempCore: '~11,700 °C',
+          atmosphere: '96% H2, 3% He', pressure: 'No solid surface', moons: '146 known', period: '29.5 years' },
+        desc: 'Iconic icy ring system surrounding a low-density banded gas giant.',
+        layers: [
+          { name: 'Rock/Ice Core', detail: '9–22× Earth mass', color: '#94a3b8', rFactor: 0.25 },
+          { name: 'Metallic Hydrogen', detail: 'Liquid metallic layer', color: '#93c5fd', rFactor: 0.62 },
+          { name: 'Liquid H2/He', detail: 'Outer molecular envelope', color: '#d4b483', rFactor: 0.95 },
+          { name: 'Ammonia Haze', detail: 'Pale golden cloud tops', color: '#fef3c7', rFactor: 1.0, opacity: 0.82 }
+        ]
+      },
+      {
+        name: 'Uranus', type: 'Ice Giant', radius: 2.0, distance: 74, speed: 0.0021, atmo: 0x67e8f9, atmoOp: 0.2, faintRing: true,
+        stats: { distance: '2.87B km (19.2 AU)', diameter: '50,724 km', tempSurface: '-195 °C (78 K)', tempCore: '~5,000 °C',
+          atmosphere: '83% H2, 15% He, 2% CH4', pressure: 'No solid surface', moons: '28 known', period: '84 years' },
+        desc: 'Cyan methane haze with extreme 98° axial tilt.',
+        layers: [
+          { name: 'Rocky Core', detail: 'Silicate/Fe-Ni center', color: '#475569', rFactor: 0.24 },
+          { name: 'Icy Mantle', detail: 'Water, ammonia, methane ices', color: '#0284c7', rFactor: 0.80 },
+          { name: 'Methane Atmosphere', detail: 'H2/He/CH4 cyan clouds', color: '#67e8f9', rFactor: 1.0, opacity: 0.82 }
+        ]
+      },
+      {
+        name: 'Neptune', type: 'Ice Giant', radius: 1.95, distance: 86, speed: 0.0016, atmo: 0x3b82f6, atmoOp: 0.22,
+        stats: { distance: '4.50B km (30.1 AU)', diameter: '49,244 km', tempSurface: '-200 °C (73 K)', tempCore: '~5,400 °C',
+          atmosphere: '80% H2, 19% He, 1.5% CH4', pressure: 'No solid surface', moons: '16 known', period: '165 years' },
+        desc: 'Deep blue ice giant with supersonic winds reaching 2,100 km/h.',
+        layers: [
+          { name: 'Rocky Core', detail: 'Dense silicate/metal core', color: '#334155', rFactor: 0.26 },
+          { name: 'Superionic Ice Mantle', detail: 'Pressurized H2O, NH3, CH4', color: '#1d4ed8', rFactor: 0.80 },
+          { name: 'Stormy Atmosphere', detail: 'Deep blue methane bands', color: '#60a5fa', rFactor: 1.0, opacity: 0.85 }
+        ]
+      }
     ];
 
     const moonTex = makeSurfaceTexture('moon');
@@ -364,13 +820,14 @@
     const clickableMeshes = [sun, eventHorizon];
     const labelsLayer = document.getElementById('labels-layer');
     const labeledBodies = [];
+    const planetByName = new Map();
 
-    function addLabel(mesh, name, tag) {
+    function addLabel(obj, name, tag, isCraft = false) {
       const el = document.createElement('div');
-      el.className = 'body-label';
+      el.className = isCraft ? 'body-label craft-label' : 'body-label';
       el.innerHTML = `${name}<span>${tag}</span>`;
       labelsLayer.appendChild(el);
-      labeledBodies.push({ mesh, el });
+      labeledBodies.push({ mesh: obj, el, isCraft });
     }
 
     addLabel(sun, 'Sun', 'Star');
@@ -382,7 +839,7 @@
         const a = (i / 128) * Math.PI * 2;
         pts.push(new THREE.Vector3(Math.cos(a) * p.distance, 0, Math.sin(a) * p.distance));
       }
-      scene.add(new THREE.LineLoop(
+      orbitLinesGroup.add(new THREE.LineLoop(
         new THREE.BufferGeometry().setFromPoints(pts),
         new THREE.LineBasicMaterial({ color: 0x334155, transparent: true, opacity: 0.45 })
       ));
@@ -392,20 +849,23 @@
       scene.add(pivot);
 
       const mesh = new THREE.Mesh(
-        new THREE.SphereGeometry(p.radius, 36, 36),
+        new THREE.SphereGeometry(p.radius, 32, 32),
         new THREE.MeshStandardMaterial({ map: makeSurfaceTexture(p.name.toLowerCase()), roughness: 0.72, metalness: 0.05 })
       );
       mesh.position.x = p.distance;
       mesh.add(makeAtmosphereHalo(p.radius, p.atmo, p.atmoOp));
-      mesh.userData = { name: p.name, type: p.type, ...p.stats, desc: p.desc, radius: p.radius };
+      mesh.userData = {
+        name: p.name, type: p.type, ...p.stats, desc: p.desc, radius: p.radius, layers: p.layers
+      };
       clickableMeshes.push(mesh);
       addLabel(mesh, p.name, p.stats.distance.split(' ')[0]);
       pivot.add(mesh);
+      planetByName.set(p.name, { mesh, pivot, data: p });
 
       if (p.clouds) {
         const clouds = new THREE.Mesh(
-          new THREE.SphereGeometry(p.radius * 1.022, 28, 28),
-          new THREE.MeshStandardMaterial({ map: cloudTex, transparent: true, opacity: 0.78, depthWrite: false })
+          new THREE.SphereGeometry(p.radius * 1.022, 24, 24),
+          new THREE.MeshStandardMaterial({ map: cloudTex, transparent: true, opacity: 0.76, depthWrite: false })
         );
         mesh.add(clouds);
         mesh.userData.clouds = clouds;
@@ -434,7 +894,7 @@
           mp.rotation.y = mi * 2.1;
           mesh.add(mp);
           const mMesh = new THREE.Mesh(
-            new THREE.SphereGeometry(m.r, 18, 18),
+            new THREE.SphereGeometry(m.r, 16, 16),
             new THREE.MeshStandardMaterial({ map: moonTex, roughness: 0.9 })
           );
           mMesh.position.x = m.d;
@@ -446,94 +906,467 @@
       return { name: p.name, radius: p.radius, pivot, mesh, speed: p.speed, moonPivots };
     });
 
-    // --- Focus & Info Panel ---
+    // --- Spacecraft, Rockets & Satellites Builder ---
+    const activeCrafts = [];
+    const blinkBeacons = [];
+    const localOrbitRings = [];
+
+    function makeCraftModel(kind) {
+      const group = new THREE.Group();
+      if (kind === 'satellite') {
+        const body = new THREE.Mesh(
+          new THREE.BoxGeometry(0.22, 0.16, 0.18),
+          new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.7, roughness: 0.3 })
+        );
+        const wingMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, emissive: 0x0369a1, emissiveIntensity: 0.4, metalness: 0.6 });
+        const leftWing = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.02, 0.14), wingMat);
+        leftWing.position.x = -0.35;
+        const rightWing = leftWing.clone();
+        rightWing.position.x = 0.35;
+        const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 8), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+        beacon.position.y = 0.13;
+        blinkBeacons.push(beacon);
+        group.add(body, leftWing, rightWing, beacon);
+      } else if (kind === 'rocket') {
+        const hull = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.11, 0.14, 0.68, 12),
+          new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.5, roughness: 0.35 })
+        );
+        hull.rotation.x = Math.PI / 2;
+        const nose = new THREE.Mesh(
+          new THREE.ConeGeometry(0.11, 0.28, 12),
+          new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.4, roughness: 0.3 })
+        );
+        nose.rotation.x = Math.PI / 2;
+        nose.position.z = 0.48;
+        const plume = new THREE.Mesh(
+          new THREE.ConeGeometry(0.1, 0.44, 10),
+          new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.88 })
+        );
+        plume.rotation.x = -Math.PI / 2;
+        plume.position.z = -0.54;
+        const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), new THREE.MeshBasicMaterial({ color: 0x34d399 }));
+        beacon.position.y = 0.14;
+        blinkBeacons.push(beacon);
+        group.add(hull, nose, plume, beacon);
+        group.userData.plume = plume;
+      } else {
+        const bus = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.18, 0),
+          new THREE.MeshStandardMaterial({ color: 0xd4d4d8, metalness: 0.8, roughness: 0.25 })
+        );
+        const dish = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.28, 0.04, 0.1, 16),
+          new THREE.MeshStandardMaterial({ color: 0xf8fafc, side: THREE.DoubleSide })
+        );
+        dish.rotation.x = Math.PI / 2;
+        dish.position.z = 0.14;
+        const thruster = new THREE.Mesh(
+          new THREE.ConeGeometry(0.07, 0.3, 8),
+          new THREE.MeshBasicMaterial({ color: 0xa78bfa, transparent: true, opacity: 0.8 })
+        );
+        thruster.rotation.x = -Math.PI / 2;
+        thruster.position.z = -0.28;
+        group.add(bus, dish, thruster);
+      }
+
+      const hitSphere = new THREE.Mesh(
+        new THREE.SphereGeometry(0.65, 8, 8),
+        new THREE.MeshBasicMaterial({ visible: false })
+      );
+      group.add(hitSphere);
+      return { group, hitSphere };
+    }
+
+    function addOrbitingSatellite(cfg) {
+      const parentObj = planetByName.get(cfg.host).mesh;
+      const pivot = new THREE.Object3D();
+      pivot.rotation.x = cfg.incX || 0;
+      pivot.rotation.z = cfg.incZ || 0;
+      parentObj.add(pivot);
+
+      const pts = [];
+      for (let i = 0; i <= 64; i++) {
+        const a = (i / 64) * Math.PI * 2;
+        pts.push(new THREE.Vector3(Math.cos(a) * cfg.orbitR, 0, Math.sin(a) * cfg.orbitR));
+      }
+      const orbitRing = new THREE.LineLoop(
+        new THREE.BufferGeometry().setFromPoints(pts),
+        new THREE.LineBasicMaterial({ color: cfg.pathColor || 0x38bdf8, transparent: true, opacity: 0.45 })
+      );
+      pivot.add(orbitRing);
+      localOrbitRings.push(orbitRing);
+
+      const { group, hitSphere } = makeCraftModel('satellite');
+      group.position.set(cfg.orbitR, 0, 0);
+      pivot.add(group);
+
+      hitSphere.userData = {
+        isCraft: true,
+        name: cfg.name,
+        type: cfg.missionType,
+        host: cfg.host,
+        status: cfg.status,
+        baseSpeedKmS: cfg.speedKmS,
+        altitudeKm: cfg.altitudeKm,
+        desc: cfg.desc,
+        radius: 0.55,
+        craftGroup: group
+      };
+      clickableMeshes.push(hitSphere);
+      addLabel(group, cfg.name, cfg.tag, true);
+      activeCrafts.push({ mode: 'orbit', pivot, group, hitSphere, speed: cfg.speed, cfg });
+    }
+
+    function addTrajectoryCraft(cfg) {
+      const curve = new THREE.CatmullRomCurve3(cfg.points, cfg.closed !== false);
+      const line = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints(curve.getPoints(120)),
+        new THREE.LineBasicMaterial({ color: cfg.pathColor || 0xa78bfa, transparent: true, opacity: 0.52 })
+      );
+      trajectoryLinesGroup.add(line);
+
+      const { group, hitSphere } = makeCraftModel(cfg.kind);
+      scene.add(group);
+
+      hitSphere.userData = {
+        isCraft: true,
+        name: cfg.name,
+        type: cfg.missionType,
+        host: 'Interplanetary Transit',
+        status: cfg.status,
+        baseSpeedKmS: cfg.speedKmS,
+        altitudeKm: 0,
+        desc: cfg.desc,
+        radius: 0.75,
+        craftGroup: group
+      };
+      clickableMeshes.push(hitSphere);
+      addLabel(group, cfg.name, cfg.tag, true);
+      activeCrafts.push({ mode: 'curve', curve, group, hitSphere, t: cfg.startT || 0, speed: cfg.speed, cfg });
+    }
+
+    addOrbitingSatellite({
+      name: 'ISS-Relay', host: 'Earth', tag: 'LEO', orbitR: 2.05, speed: 0.055, incX: 0.35, incZ: 0.25,
+      missionType: 'Science Station / Relay', status: 'Nominal · Crew Aboard', speedKmS: 7.66, altitudeKm: 408,
+      pathColor: 0x38bdf8, desc: 'Low Earth Orbit modular research & communications relay station.'
+    });
+    addOrbitingSatellite({
+      name: 'ComSat-1', host: 'Earth', tag: 'GEO', orbitR: 2.55, speed: 0.028, incX: -0.1, incZ: 0.05,
+      missionType: 'Communications Relay', status: 'Active · Signal Locked', speedKmS: 3.07, altitudeKm: 35786,
+      pathColor: 0x22d3ee, desc: 'High-orbit broadband & deep-space telemetry downlink satellite.'
+    });
+    addOrbitingSatellite({
+      name: 'Mars Orbiter', host: 'Mars', tag: 'Science', orbitR: 1.75, speed: 0.042, incX: 1.25, incZ: 0.15,
+      missionType: 'Polar Reconnaissance', status: 'Mapping Surface', speedKmS: 3.41, altitudeKm: 310,
+      pathColor: 0xfb923c, desc: 'Polar orbiter surveying Martian ice caps and atmospheric loss.'
+    });
+    addOrbitingSatellite({
+      name: 'Juno-X', host: 'Jupiter', tag: 'Probe', orbitR: 4.3, speed: 0.024, incX: 1.15, incZ: 0.3,
+      missionType: 'Magnetosphere Probe', status: 'Radiation Scan', speedKmS: 14.2, altitudeKm: 4200,
+      pathColor: 0xfbbf24, desc: 'Polar-orbit science probe studying Jupiter aurorae and deep atmosphere.'
+    });
+    addOrbitingSatellite({
+      name: 'Cassini-II', host: 'Saturn', tag: 'Rings', orbitR: 4.15, speed: 0.02, incX: 0.55, incZ: -0.25,
+      missionType: 'Ring & Moon Observer', status: 'Ring Telemetry', speedKmS: 9.8, altitudeKm: 1850,
+      pathColor: 0xfde68a, desc: 'Orbiter monitoring Saturn ring particle density and Titan flybys.'
+    });
+
+    addTrajectoryCraft({
+      name: 'Ares Transfer', kind: 'rocket', tag: 'Transfer', speed: 0.0009, startT: 0.15, pathColor: 0xf97316,
+      missionType: 'Earth–Mars Crew Rocket', status: 'Cruise Burn · Nominal', speedKmS: 28.4,
+      desc: 'Heavy transfer vehicle flying an elliptical corridor between Earth and Mars.',
+      points: [
+        new THREE.Vector3(24, 1.2, 0), new THREE.Vector3(16, 2.8, 22),
+        new THREE.Vector3(-12, 1.8, 30), new THREE.Vector3(-30, -0.5, 10),
+        new THREE.Vector3(-24, -1.6, -20), new THREE.Vector3(4, -0.8, -26)
+      ]
+    });
+    addTrajectoryCraft({
+      name: 'Parker Probe', kind: 'probe', tag: 'Solar', speed: 0.0018, startT: 0.4, pathColor: 0xfbbf24,
+      missionType: 'Solar Perihelion Probe', status: 'Thermal Shield Active', speedKmS: 163.0,
+      desc: 'High-speed solar probe skimming close to the Sun corona to sample solar wind.',
+      points: [
+        new THREE.Vector3(10.5, 0.4, 0), new THREE.Vector3(3, 1.8, 12.5),
+        new THREE.Vector3(-13, 0.6, 5), new THREE.Vector3(-9.5, -1.2, -9.5),
+        new THREE.Vector3(4, -1.5, -11.5)
+      ]
+    });
+    addTrajectoryCraft({
+      name: 'Voyager-X', kind: 'probe', tag: 'Deep Space', speed: 0.00045, startT: 0.05, pathColor: 0xa78bfa,
+      missionType: 'Outer System Explorer', status: 'Transmitting DSN', speedKmS: 17.1,
+      desc: 'Long-range probe sweeping past the giant planets toward interstellar space.',
+      points: [
+        new THREE.Vector3(34, 2, 18), new THREE.Vector3(49, 4, -22),
+        new THREE.Vector3(14, 7, -64), new THREE.Vector3(-48, 9, -76),
+        new THREE.Vector3(-88, 11, -35), new THREE.Vector3(-74, 8, 42),
+        new THREE.Vector3(-18, 4, 78)
+      ]
+    });
+
+    // --- Live Earth-to-Orbit Launch Rocket ---
+    const earthEntry = planetByName.get('Earth');
+    const launchAnchor = new THREE.Group();
+    earthEntry.mesh.add(launchAnchor);
+
+    const ascentArcPts = [];
+    for (let i = 0; i <= 40; i++) {
+      const f = i / 40;
+      const r = THREE.MathUtils.lerp(1.48, 2.32, Math.pow(f, 0.7));
+      const ang = f * Math.PI * 0.75;
+      ascentArcPts.push(new THREE.Vector3(Math.cos(ang) * r, Math.sin(ang) * (r - 1.45) * 0.6, Math.sin(ang) * r * 0.45));
+    }
+    const ascentArcLine = new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(ascentArcPts),
+      new THREE.LineBasicMaterial({ color: 0xfb923c, transparent: true, opacity: 0.5 })
+    );
+    launchAnchor.add(ascentArcLine);
+    localOrbitRings.push(ascentArcLine);
+
+    const launchModel = makeCraftModel('rocket');
+    launchAnchor.add(launchModel.group);
+    launchModel.hitSphere.userData = {
+      isCraft: true,
+      name: 'Ares-IV Launch',
+      type: 'Earth-to-Orbit Ascent Vehicle',
+      host: 'Earth Ascent Corridor',
+      status: 'Ascent Burn',
+      baseSpeedKmS: 7.8,
+      altitudeKm: 120,
+      desc: 'Two-stage orbital rocket lifting off from Earth into low-Earth orbit insertion.',
+      radius: 0.7,
+      craftGroup: launchModel.group,
+      isLaunchRocket: true
+    };
+    clickableMeshes.push(launchModel.hitSphere);
+    addLabel(launchModel.group, 'Ares-IV', 'Launch', true);
+
+    let launchPhase = 0.12;
+    let currentThrustIntensity = 0.7;
+    const rocketPos = new THREE.Vector3();
+    const rocketLook = new THREE.Vector3();
+
+    function updateLaunchRocket(dtStep) {
+      launchPhase = (launchPhase + dtStep * 0.0024) % 1;
+      let r, angle, yOff, stageLabel, kmS, altKm, plumeScale;
+
+      if (launchPhase < 0.55) {
+        const p = launchPhase / 0.55;
+        const ease = p * p * (3 - 2 * p);
+        r = THREE.MathUtils.lerp(1.47, 2.32, ease);
+        angle = ease * Math.PI * 0.85;
+        yOff = Math.sin(ease * Math.PI) * 0.35;
+        stageLabel = p < 0.25 ? 'Liftoff · Stage 1 Ignition' : 'Gravity Turn · Ascent';
+        kmS = 0.4 + ease * 7.4;
+        altKm = Math.round(ease * 420);
+        plumeScale = 1.0 + Math.sin(launchPhase * 60) * 0.18;
+        currentThrustIntensity = p < 0.25 ? 1.0 : 0.75;
+      } else {
+        const p = (launchPhase - 0.55) / 0.45;
+        r = 2.32;
+        angle = Math.PI * 0.85 + p * Math.PI * 1.15;
+        yOff = 0.08 * Math.sin(p * Math.PI * 2);
+        stageLabel = 'Orbit Inserted · Nominal';
+        kmS = 7.82;
+        altKm = 420;
+        plumeScale = 0.45 + Math.sin(launchPhase * 50) * 0.08;
+        currentThrustIntensity = 0.15;
+      }
+
+      rocketPos.set(Math.cos(angle) * r, yOff, Math.sin(angle) * r);
+      launchModel.group.position.copy(rocketPos);
+
+      const nextAng = angle + 0.04;
+      const nextR = launchPhase < 0.55 ? Math.min(2.32, r + 0.025) : 2.32;
+      rocketLook.set(Math.cos(nextAng) * nextR, yOff + 0.02, Math.sin(nextAng) * nextR);
+      launchModel.group.lookAt(rocketLook);
+
+      if (launchModel.group.userData.plume) {
+        launchModel.group.userData.plume.scale.set(1, 1, plumeScale);
+      }
+
+      launchModel.hitSphere.userData.status = stageLabel;
+      launchModel.hitSphere.userData.baseSpeedKmS = kmS;
+      launchModel.hitSphere.userData.altitudeKm = altKm;
+    }
+    updateLaunchRocket(0);
+
+    // --- Focus, Inspector & Live Telemetry ---
     let focusTarget = null;
     let isSurfaceZoom = false;
+    let activeCraftHit = null;
     const prevTargetPos = new THREE.Vector3();
     const currTargetPos = new THREE.Vector3();
     const tempVec = new THREE.Vector3();
-    const focusButtonsContainer = document.getElementById('focus-buttons');
-    const infoPanel = document.getElementById('info-panel');
-    const allBtns = [];
+    const nextPos = new THREE.Vector3();
 
-    function updateInfoPanel(data) {
+    const infoPanel = document.getElementById('info-panel');
+    const infoContent = document.getElementById('info-content');
+    const infoActions = document.getElementById('info-actions');
+    const focusButtonsContainer = document.getElementById('focus-buttons');
+    const craftButtonsContainer = document.getElementById('craft-buttons');
+    const allBtns = [];
+    const btnMap = new Map();
+
+    function renderInspector(mesh) {
+      const d = mesh.userData;
       infoPanel.style.display = 'block';
-      document.getElementById('info-name').textContent = data.name;
-      document.getElementById('info-type').textContent = data.type;
-      document.getElementById('info-desc').textContent = data.desc;
-      document.getElementById('info-stats').innerHTML = [
-        ['Distance', data.distance],
-        ['Diameter', data.diameter],
-        ['Atmosphere', data.atmosphere],
-        ['Temperature', data.temp],
-        ['Moons', data.moons],
-        ['Orbit Period', data.period]
-      ].map(([k, v]) => `<div class="stat"><span class="stat-label">${k}</span><span class="stat-val">${v}</span></div>`).join('');
+      document.getElementById('info-name').textContent = d.name;
+      document.getElementById('info-type').textContent = d.type;
+
+      if (d.isCraft) {
+        activeCraftHit = mesh;
+        infoActions.style.display = 'none';
+        infoContent.innerHTML = `
+          <div id="info-desc">${d.desc}</div>
+          <div class="stat-box">
+            <div class="stat"><span class="stat-label">Status</span><span class="stat-val live" id="tel-status">${d.status}</span></div>
+            <div class="stat"><span class="stat-label">Mission Type</span><span class="stat-val">${d.type}</span></div>
+            <div class="stat"><span class="stat-label">Velocity</span><span class="stat-val live" id="tel-speed">-- km/s</span></div>
+            <div class="stat"><span class="stat-label">Altitude / Dist.</span><span class="stat-val live" id="tel-dist">--</span></div>
+            <div class="stat"><span class="stat-label">Host / Corridor</span><span class="stat-val">${d.host}</span></div>
+          </div>
+        `;
+      } else {
+        activeCraftHit = null;
+        infoActions.style.display = 'flex';
+        const layersHtml = (d.layers || []).map((l, idx) => `
+          <div class="layer-item" data-layer-idx="${idx}">
+            <div class="layer-swatch" style="background:${l.color}"></div>
+            <div class="layer-text">
+              <div class="layer-name">${l.name}</div>
+              <div class="layer-detail">${l.detail}</div>
+            </div>
+          </div>
+        `).join('');
+
+        infoContent.innerHTML = `
+          <div id="info-desc">${d.desc}</div>
+          <div class="stat-box">
+            <div class="stat"><span class="stat-label">Surface / Photosphere</span><span class="stat-val warn">${d.tempSurface}</span></div>
+            <div class="stat"><span class="stat-label">Core Temp</span><span class="stat-val">${d.tempCore}</span></div>
+            <div class="stat"><span class="stat-label">Atmosphere</span><span class="stat-val">${d.atmosphere}</span></div>
+            <div class="stat"><span class="stat-label">Pressure</span><span class="stat-val">${d.pressure}</span></div>
+            <div class="stat"><span class="stat-label">Distance</span><span class="stat-val">${d.distance}</span></div>
+            <div class="stat"><span class="stat-label">Diameter</span><span class="stat-val">${d.diameter}</span></div>
+          </div>
+          ${layersHtml ? `<div class="section-title" style="margin-top:8px;">Layers (Click to highlight in 3D)</div><div id="layers-list">${layersHtml}</div>` : ''}
+        `;
+
+        infoContent.querySelectorAll('.layer-item').forEach((el) => {
+          el.addEventListener('click', () => {
+            const idx = Number(el.dataset.layerIdx);
+            const entry = buildCutawayForBody(mesh);
+            if (!entry.active) applyCutawayState(mesh, true);
+            syncCutawayButtons(mesh);
+            const nextIdx = selectedLayerIndex === idx ? null : idx;
+            infoContent.querySelectorAll('.layer-item').forEach((x) => x.classList.remove('selected'));
+            if (nextIdx !== null) el.classList.add('selected');
+            highlightLayer(mesh, nextIdx);
+          });
+        });
+      }
+      syncCutawayButtons(mesh);
     }
 
-    function focusOnBody(mesh, btn, closeSurface = false) {
-      focusTarget = mesh;
+    function syncCutawayButtons(mesh) {
+      const btn = document.getElementById('panel-cutaway-btn');
+      const entry = mesh ? cutawayRegistry.get(mesh) : null;
+      const on = Boolean(entry && entry.active);
+      btn.classList.toggle('active', on);
+      btn.textContent = on ? 'Exit Cutaway' : '3D Cutaway';
+    }
+
+    function focusOnObject(obj, btn, closeSurface = false) {
+      focusTarget = obj;
       isSurfaceZoom = closeSurface;
-      mesh.getWorldPosition(currTargetPos);
+      selectedLayerIndex = null;
+      obj.getWorldPosition(currTargetPos);
       prevTargetPos.copy(currTargetPos);
 
-      const r = mesh.userData.radius || 2;
-      const dist = closeSurface ? r * 1.9 : Math.max(r * 4.2, 4.5);
+      const r = obj.userData.radius || 1.2;
+      const dist = obj.userData.isCraft
+        ? 2.2
+        : (closeSurface ? r * 1.95 : Math.max(r * 4.0, 4.5));
+
       controls.target.copy(currTargetPos);
-      camera.position.copy(currTargetPos).add(new THREE.Vector3(dist, dist * 0.4, dist));
+      camera.position.copy(currTargetPos).add(new THREE.Vector3(dist, dist * 0.42, dist));
       controls.update();
 
       allBtns.forEach((b) => b.classList.remove('active'));
       if (btn) btn.classList.add('active');
-      updateInfoPanel(mesh.userData);
-      document.getElementById('surface-btn').textContent = closeSurface ? 'Back to Orbit View' : 'Surface Close-Up';
-      statusEl.textContent = `Focused on ${mesh.userData.name} — Drag to inspect surface`;
+      renderInspector(obj);
+      document.getElementById('surface-btn').textContent = closeSurface ? 'Orbit View' : 'Surface Close-Up';
+      statusEl.textContent = `Tracking ${obj.userData.name} — Drag to inspect`;
     }
 
-    const focusList = [
-      { name: 'Sun', mesh: sun },
-      ...planetObjects.map((p) => ({ name: p.name, mesh: p.mesh })),
-      { name: 'Black Hole', mesh: eventHorizon }
-    ];
-    const btnMap = new Map();
-    focusList.forEach((item) => {
+    [
+      { name: 'Sun', obj: sun },
+      ...planetObjects.map((p) => ({ name: p.name, obj: p.mesh })),
+      { name: 'Black Hole', obj: eventHorizon }
+    ].forEach((item) => {
       const btn = document.createElement('button');
       btn.textContent = item.name;
-      btn.addEventListener('click', () => focusOnBody(item.mesh, btn, false));
+      btn.addEventListener('click', () => focusOnObject(item.obj, btn, false));
       focusButtonsContainer.appendChild(btn);
       allBtns.push(btn);
-      btnMap.set(item.mesh, btn);
+      btnMap.set(item.obj, btn);
+    });
+
+    const allCraftHits = [launchModel.hitSphere, ...activeCrafts.map((c) => c.hitSphere)];
+    allCraftHits.forEach((hit) => {
+      const btn = document.createElement('button');
+      btn.className = 'craft-btn';
+      btn.textContent = hit.userData.name;
+      btn.addEventListener('click', () => focusOnObject(hit, btn, false));
+      craftButtonsContainer.appendChild(btn);
+      allBtns.push(btn);
+      btnMap.set(hit, btn);
+    });
+
+    const soundBtn = document.getElementById('toggle-sound');
+    soundBtn.addEventListener('click', () => {
+      const next = !spaceAudio.isEnabled();
+      spaceAudio.setEnabled(next);
+      soundBtn.classList.toggle('active', next);
+      soundBtn.textContent = next ? 'Sound: On' : 'Sound: Off';
+    });
+
+    document.getElementById('launch-btn').addEventListener('click', () => {
+      launchPhase = 0.005;
+      updateLaunchRocket(0);
+      focusOnObject(launchModel.hitSphere, btnMap.get(launchModel.hitSphere), false);
     });
 
     document.getElementById('surface-btn').addEventListener('click', () => {
-      if (focusTarget) focusOnBody(focusTarget, btnMap.get(focusTarget), !isSurfaceZoom);
-    });
-
-    document.getElementById('reset-view').addEventListener('click', () => {
-      focusTarget = null;
-      isSurfaceZoom = false;
-      infoPanel.style.display = 'none';
-      allBtns.forEach((b) => b.classList.remove('active'));
-      controls.target.set(0, 0, 0);
-      camera.position.copy(defaultCamPos);
-      controls.update();
-      statusEl.textContent = '3D Scene Active — Click any celestial body to inspect';
-    });
-
-    const raycaster = new THREE.Raycaster();
-    const pointer = new THREE.Vector2();
-    let downX = 0, downY = 0;
-    renderer.domElement.addEventListener('pointerdown', (e) => { downX = e.clientX; downY = e.clientY; });
-    renderer.domElement.addEventListener('pointerup', (e) => {
-      if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6) return;
-      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
-      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
-      raycaster.setFromCamera(pointer, camera);
-      const hits = raycaster.intersectObjects(clickableMeshes, false);
-      if (hits.length > 0) {
-        const target = hits[0].object;
-        focusOnBody(target, btnMap.get(target), true);
+      if (focusTarget && !focusTarget.userData.isCraft) {
+        focusOnObject(focusTarget, btnMap.get(focusTarget), !isSurfaceZoom);
       }
+    });
+
+    document.getElementById('panel-cutaway-btn').addEventListener('click', () => {
+      if (!focusTarget || focusTarget.userData.isCraft) return;
+      const entry = buildCutawayForBody(focusTarget);
+      if (!entry) return;
+      applyCutawayState(focusTarget, !entry.active);
+      highlightLayer(focusTarget, null);
+      syncCutawayButtons(focusTarget);
+    });
+
+    document.getElementById('toggle-cutaway').addEventListener('click', (e) => {
+      globalCutaway = !globalCutaway;
+      e.target.classList.toggle('active', globalCutaway);
+      [sun, ...planetObjects.map((p) => p.mesh)].forEach((m) => applyCutawayState(m, globalCutaway));
+      if (focusTarget && !focusTarget.userData.isCraft) syncCutawayButtons(focusTarget);
+    });
+
+    let showPaths = true;
+    document.getElementById('toggle-paths').addEventListener('click', (e) => {
+      showPaths = !showPaths;
+      e.target.classList.toggle('active', showPaths);
+      orbitLinesGroup.visible = showPaths;
+      trajectoryLinesGroup.visible = showPaths;
+      localOrbitRings.forEach((ring) => { ring.visible = showPaths; });
     });
 
     let showLabels = true;
@@ -541,6 +1374,22 @@
       showLabels = !showLabels;
       e.target.classList.toggle('active', showLabels);
       labelsLayer.style.display = showLabels ? 'block' : 'none';
+    });
+
+    function resetOverview() {
+      focusTarget = null;
+      activeCraftHit = null;
+      isSurfaceZoom = false;
+      infoPanel.style.display = 'none';
+      allBtns.forEach((b) => b.classList.remove('active'));
+      controls.target.set(0, 0, 0);
+      camera.position.copy(defaultCamPos);
+      controls.update();
+      statusEl.textContent = '3D Scene Active — Click any planet, star, or spacecraft to inspect';
+    }
+    document.getElementById('reset-view').addEventListener('click', resetOverview);
+    document.getElementById('close-info').addEventListener('click', () => {
+      infoPanel.style.display = 'none';
     });
 
     let paused = false;
@@ -557,7 +1406,24 @@
     document.getElementById('speed-up').addEventListener('click', () => setSpeed(speedMultiplier + 0.3));
     document.getElementById('toggle-pause').addEventListener('click', (e) => {
       paused = !paused;
-      e.target.textContent = paused ? 'Resume Orbits' : 'Pause Orbits';
+      e.target.textContent = paused ? 'Resume' : 'Pause';
+      e.target.classList.toggle('active', paused);
+    });
+
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let downX = 0, downY = 0;
+    renderer.domElement.addEventListener('pointerdown', (e) => { downX = e.clientX; downY = e.clientY; });
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6) return;
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(clickableMeshes, false);
+      if (hits.length > 0) {
+        const target = hits[0].object;
+        focusOnObject(target, btnMap.get(target), !target.userData.isCraft);
+      }
     });
 
     window.addEventListener('resize', () => {
@@ -566,21 +1432,64 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
+    // --- Main Animation Loop ---
+    let frame = 0;
+    const posAttr = flareGeo.attributes.position;
+
     function animate() {
       requestAnimationFrame(animate);
+      frame++;
 
       if (!paused) {
         sun.rotation.y += 0.0018 * speedMultiplier;
-        asteroidBelt.rotation.y += 0.0005 * speedMultiplier;
+        asteroidBelt.rotation.y += 0.00045 * speedMultiplier;
         accretionDisk.rotation.z += 0.004 * speedMultiplier;
         innerDisk.rotation.z -= 0.0075 * speedMultiplier;
 
+        for (let i = 0; i < flareCount; i++) {
+          const m = flareMeta[i];
+          m.phase += m.speed * speedMultiplier;
+          const arcT = (Math.sin(m.phase) + 1) * 0.5;
+          const lift = Math.sin(arcT * Math.PI) * (0.45 + 0.35 * (i % 3));
+          const r = 7.15 + lift;
+          const theta = m.baseTheta + (arcT - 0.5) * m.arcSpan;
+          const phi = m.basePhi + Math.sin(arcT * Math.PI) * 0.08;
+          posAttr.array[i * 3]     = r * Math.cos(phi) * Math.cos(theta);
+          posAttr.array[i * 3 + 1] = r * Math.sin(phi);
+          posAttr.array[i * 3 + 2] = r * Math.cos(phi) * Math.sin(theta);
+        }
+        posAttr.needsUpdate = true;
+
         for (const p of planetObjects) {
           p.pivot.rotation.y += p.speed * speedMultiplier;
-          p.mesh.rotation.y += 0.007 * speedMultiplier;
-          if (p.mesh.userData.clouds) p.mesh.userData.clouds.rotation.y += 0.003 * speedMultiplier;
+          p.mesh.rotation.y += 0.0065 * speedMultiplier;
+          if (p.mesh.userData.clouds) p.mesh.userData.clouds.rotation.y += 0.0028 * speedMultiplier;
           for (const m of p.moonPivots) m.pivot.rotation.y += m.speed * speedMultiplier;
         }
+
+        updateLaunchRocket(speedMultiplier);
+
+        for (const c of activeCrafts) {
+          if (c.mode === 'orbit') {
+            c.pivot.rotation.y += c.speed * speedMultiplier;
+            c.group.rotation.y += 0.01 * speedMultiplier;
+          } else {
+            c.t = (c.t + c.speed * speedMultiplier) % 1;
+            const pos = c.curve.getPointAt(c.t);
+            c.group.position.copy(pos);
+            c.curve.getPointAt((c.t + 0.005) % 1, nextPos);
+            c.group.lookAt(nextPos);
+          }
+        }
+      }
+
+      if (frame % 6 === 0) {
+        spaceAudio.updateDynamics(currentThrustIntensity, paused);
+      }
+
+      if (frame % 18 === 0) {
+        const pulse = (Math.sin(frame * 0.08) + 1) * 0.5;
+        for (const b of blinkBeacons) b.visible = pulse > 0.3;
       }
 
       if (focusTarget) {
@@ -591,13 +1500,29 @@
         prevTargetPos.copy(currTargetPos);
       }
 
+      if (activeCraftHit && frame % 10 === 0) {
+        const d = activeCraftHit.userData;
+        const statusCell = document.getElementById('tel-status');
+        const speedEl = document.getElementById('tel-speed');
+        const distEl = document.getElementById('tel-dist');
+        if (speedEl && distEl) {
+          if (statusCell) statusCell.textContent = d.status;
+          activeCraftHit.getWorldPosition(tempVec);
+          const distAU = tempVec.length() / 25;
+          const distMKm = (distAU * 149.6).toFixed(1);
+          const liveSpeed = (d.baseSpeedKmS * (0.98 + 0.04 * Math.sin(frame * 0.04))).toFixed(2);
+          speedEl.textContent = `${liveSpeed} km/s`;
+          distEl.textContent = d.altitudeKm ? `${d.altitudeKm.toLocaleString()} km alt.` : `${distMKm} M km`;
+        }
+      }
+
       controls.update();
 
       if (showLabels) {
         const w = window.innerWidth, h = window.innerHeight;
         for (const item of labeledBodies) {
           item.mesh.getWorldPosition(tempVec);
-          tempVec.y += (item.mesh.userData.radius || 1) * 1.15;
+          tempVec.y += item.isCraft ? 0.55 : (item.mesh.userData.radius || 1) * 1.18;
           tempVec.project(camera);
           if (tempVec.z > 1) {
             item.el.style.display = 'none';
